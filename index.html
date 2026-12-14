@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Apology</title>
+  <!-- Google Fonts: Cormorant Garamond, Dancing Script, and Patrick Hand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Dancing+Script:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #fdf6f6;
+      --stripe-pink: #f8e6e8;
+      --burgundy: #7a1019;
+      --burgundy-dark: #5e0b12;
+      --burgundy-flap: #8f1620;
+      --btn-pink: #f2b8c1;
+      --btn-pink-hover: #ea9fa9;
+      --text-ink: #33272a;
+      --text-muted: #6e595e;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--text-ink);
+      background-color: var(--bg-base);
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--bg-base) 0px,
+        var(--bg-base) 42px,
+        var(--stripe-pink) 42px,
+        var(--stripe-pink) 84px
+      );
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* =========================================
+       KEYFRAME ANIMATIONS
+       ========================================= */
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes staggerReveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes promptSwap {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatHearts {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    @keyframes spinVinyl {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        opacity: 0.72;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Floating heart garland at top of prompt screens */
+    .hearts-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(-14px);
+      transition: opacity 0.6s var(--ease-smooth), transform 0.6s var(--ease-smooth);
+    }
+
+    .hearts-header.visible {
+      opacity: 1;
+      transform: translateY(0);
+      animation: floatHearts 4.2s ease-in-out infinite;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: screenFadeIn 0.65s var(--ease-smooth) forwards;
+    }
+
+    /* =========================================
+       SCREEN 1: ENVELOPE (CLOSED & OPENED)
+       ========================================= */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .top-whisper {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 500;
+      color: #4a3b3e;
+      letter-spacing: 0.01em;
+      transition: transform 0.6s var(--ease-smooth), opacity 0.5s ease;
+    }
+
+    .envelope-scene {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 10px;
+      perspective: 1100px;
+    }
+
+    /* Side decorative slots (Bouquet & Teddy smoothly slide in on open) */
+    .side-prop {
+      width: 155px;
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.65s var(--ease-smooth) 0.28s,
+        transform 0.75s var(--ease-spring) 0.28s;
+    }
+
+    .side-prop.left-prop {
+      transform: translateX(35px) scale(0.88) rotate(-4deg);
+    }
+
+    .side-prop.right-prop {
+      transform: translateX(-35px) scale(0.88) rotate(4deg);
+    }
+
+    .envelope-scene.opened .side-prop {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1) rotate(0deg);
+    }
+
+    .side-prop img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 290px;
+      height: 185px;
+      cursor: pointer;
+      margin-top: 20px;
+      transform-style: preserve-3d;
+      transition:
+        margin-top 0.7s var(--ease-smooth),
+        transform 0.35s var(--ease-spring);
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-scene.opened .envelope-wrapper {
+      margin-top: 88px;
+    }
+
+    /* Envelope back */
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: var(--burgundy-dark);
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(74, 15, 22, 0.22);
+    }
+
+    /* Inner letter card smoothly rises upward when opened */
+    .env-card {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      height: 150px;
+      background-color: #fffafa;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #fffafa 0px,
+        #fffafa 12px,
+        #f9dfe4 12px,
+        #f9dfe4 24px
+      );
+      border: 1px solid #e6c6cc;
+      border-radius: 3px;
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      opacity: 0;
+      transform: translateY(0px);
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition:
+        transform 0.75s var(--ease-spring) 0.25s,
+        opacity 0.45s ease 0.2s;
+    }
+
+    .envelope-scene.opened .env-card {
+      opacity: 1;
+      transform: translateY(-82px);
+    }
+
+    .env-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #4b2c31;
+      margin-bottom: 6px;
+    }
+
+    .env-card .mini-lines {
+      width: 85%;
+      height: 54px;
+      border-top: 1px dashed #d6aeb5;
+      border-bottom: 1px dashed #d6aeb5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #8f6d73;
+      font-style: italic;
+    }
+
+    /* 3D Rotating Top Flap */
+    .env-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 145px solid transparent;
+      border-right: 145px solid transparent;
+      border-top: 102px solid var(--burgundy-flap);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      z-index: 4;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+      transition:
+        transform 0.65s var(--ease-smooth),
+        z-index 0s linear 0.3s,
+        filter 0.4s ease;
+    }
+
+    .envelope-scene.opened .env-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+      filter: none;
+    }
+
+    /* Bottom and side pocket flaps */
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .env-pocket::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 145px solid var(--burgundy);
+      border-right: 145px solid var(--burgundy);
+      border-top: 95px solid transparent;
+      border-bottom: 90px solid #6b0d15;
+    }
+
+    /* Gold Wax Seal with smooth fade & scale out */
+    .wax-seal {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) scale(1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5dc93, #caa049 65%, #9c7426 100%);
+      border: 2px solid #b58b35;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 0 4px rgba(255, 255, 255, 0.6);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition:
+        opacity 0.3s ease,
+        transform 0.35s var(--ease-smooth);
+    }
+
+    .wax-seal::after {
+      content: "";
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(112, 78, 18, 0.55);
+    }
+
+    .envelope-scene.opened .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .bottom-whisper {
+      font-family: 'Dancing Script', cursive;
+      font-size: 24px;
+      color: #5e494d;
+      cursor: pointer;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      animation: gentlePulse 2.6s ease-in-out infinite;
+    }
+
+    .envelope-scene.opened + .bottom-whisper {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+    }
+
+    /* =========================================
+       SCREEN 2: SCRAPBOOK LETTER PAGE
+       (Blank/editable slots, zero emojis)
+       ========================================= */
+    #screen-scrapbook {
+      justify-content: flex-start;
+      padding: 40px 24px 70px;
+      cursor: pointer;
+    }
+
+    .scrapbook-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Staggered entry animations when scrapbook opens */
+    #screen-scrapbook.active .scrap-top-row {
+      animation: staggerReveal 0.7s var(--ease-smooth) 0.05s both;
+    }
+
+    #screen-scrapbook.active .scrap-mid-row {
+      animation: staggerReveal 0.7s var(--ease-smooth) 0.2s both;
+    }
+
+    #screen-scrapbook.active .scrap-bottom-row {
+      animation: staggerReveal 0.7s var(--ease-smooth) 0.35s both;
+    }
+
+    .scrap-top-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 220px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .te-amo-stamp {
+      font-family: 'Patrick Hand', cursive;
+      color: #c93b4b;
+      transform: rotate(-10deg);
+      line-height: 0.95;
+      padding-top: 12px;
+      user-select: none;
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .te-amo-stamp:hover {
+      transform: rotate(-5deg) scale(1.05);
+    }
+
+    .te-amo-stamp .small {
+      font-size: 26px;
+      display: block;
+    }
+
+    .te-amo-stamp .big {
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+    }
+
+    /* Torn grid paper card for main letter */
+    .grid-letter-paper {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(215, 195, 198, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(215, 195, 198, 0.45) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 28px 30px;
+      min-height: 290px;
+      border: 1px solid #e6d5d8;
+      box-shadow: 0 8px 22px rgba(85, 55, 60, 0.08);
+      position: relative;
+      cursor: text;
+      transition: box-shadow 0.3s ease;
+      clip-path: polygon(
+        0% 1%, 4% 0%, 9% 1.5%, 15% 0%, 22% 1%, 30% 0%, 38% 1%, 46% 0%, 55% 1%,
+        63% 0%, 72% 1%, 80% 0%, 88% 1%, 95% 0%, 100% 1%,
+        99% 12%, 100% 25%, 99% 40%, 100% 58%, 99% 74%, 100% 90%, 99% 100%,
+        92% 99%, 84% 100%, 75% 98.5%, 66% 100%, 57% 99%, 48% 100%, 38% 98.5%,
+        28% 100%, 18% 99%, 9% 100%, 0% 99%,
+        1% 85%, 0% 70%, 1% 52%, 0% 35%, 1% 18%
+      );
+    }
+
+    .grid-letter-paper:focus-within {
+      box-shadow: 0 12px 28px rgba(122, 16, 25, 0.14);
+    }
+
+    .editable-letter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      line-height: 1.55;
+      color: #46373a;
+      min-height: 230px;
+      outline: none;
+    }
+
+    .editable-letter-body:empty::before {
+      content: "[Click here to type your main apology letter]";
+      color: #b49a9f;
+      font-style: italic;
+    }
+
+    /* Right side illustration slot */
+    .tree-art-slot {
+      width: 220px;
+      height: 260px;
+      border: 1.5px dashed #dfb7be;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: #9e7c82;
+      font-size: 14px;
+      cursor: default;
+      transition: transform 0.35s var(--ease-smooth), background 0.3s ease;
+    }
+
+    .tree-art-slot:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tree-art-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Middle row: Spinning vinyl record + LOVE banner + second text block */
+    .scrap-mid-row {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding-left: 30px;
+    }
+
+    .vinyl-and-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vinyl-disc {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #d63649 0%, #d63649 22%, #1c1a1b 23%, #2b2728 45%, #161415 46%, #262223 70%, #141213 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinVinyl 11s linear infinite;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fdf6f6;
+    }
+
+    .love-garland {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 2px solid #b86b77;
+    }
+
+    .love-flag {
+      width: 38px;
+      height: 44px;
+      background: #e66c7e;
+      color: #ffffff;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .love-flag:hover {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+
+    .love-flag.alt {
+      background: #f5b3bd;
+      color: #9e2a3b;
+    }
+
+    .editable-promise-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      line-height: 1.55;
+      color: #46373a;
+      max-width: 720px;
+      min-height: 95px;
+      padding: 12px 16px;
+      border: 1px dashed #e2bfc5;
+      background: rgba(255, 255, 255, 0.35);
+      outline: none;
+      cursor: text;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .editable-promise-body:focus {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: #b86b77;
+    }
+
+    .editable-promise-body:empty::before {
+      content: "[Click here to type your second paragraph / promise]";
+      color: #b49a9f;
+      font-style: italic;
+    }
+
+    /* Bottom row: Vintage camera + 4-photo film strip */
+    .scrap-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      cursor: default;
+    }
+
+    .camera-slot {
+      width: 165px;
+      height: 115px;
+      border: 1.5px dashed #cfa3ab;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #8f6d73;
+      text-align: center;
+      padding: 8px;
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .camera-slot:hover {
+      transform: rotate(-3deg) scale(1.03);
+    }
+
+    .camera-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .film-strip {
+      background: #1b1819;
+      padding: 12px 14px;
+      border-radius: 4px;
+      display: flex;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      border-top: 4px dashed #fdf6f6;
+      border-bottom: 4px dashed #fdf6f6;
+    }
+
+    .film-frame {
+      width: 96px;
+      height: 76px;
+      background: #2f2a2b;
+      border: 1px solid #4a4244;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b8a6a9;
+      font-size: 11px;
+      text-align: center;
+      overflow: hidden;
+      transition: transform 0.3s var(--ease-smooth);
+    }
+
+    .film-frame:hover {
+      transform: scale(1.06);
+    }
+
+    .film-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tap-next-hint {
+      position: fixed;
+      bottom: 18px;
+      right: 26px;
+      font-size: 17px;
+      color: #5e494d;
+      background: rgba(253, 246, 246, 0.9);
+      border: 1px solid #ecd4d8;
+      padding: 7px 16px;
+      border-radius: 20px;
+      z-index: 10;
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    /* =========================================
+       SCREENS 3 - 6: INTERACTIVE PROMPTS
+       ========================================= */
+    .prompt-stage {
+      max-width: 780px;
+      width: 100%;
+      padding: 130px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 28px;
+    }
+
+    .prompt-stage.swap-anim {
+      animation: promptSwap 0.45s var(--ease-smooth) forwards;
+    }
+
+    .prompt-heading {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 500;
+      color: #3d2e31;
+      line-height: 1.35;
+      max-width: 680px;
+    }
+
+    .prompt-image-slot {
+      width: 190px;
+      height: 185px;
+      border: 1.5px dashed #d9a7b0;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: #8f6d73;
+      font-size: 14px;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .prompt-image-slot:hover {
+      transform: scale(1.03);
+    }
+
+    .prompt-image-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .prompt-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 90px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .pink-rect-btn {
+      background-color: var(--btn-pink);
+      border: none;
+      border-radius: 4px;
+      padding: 14px 28px;
+      min-width: 135px;
+      max-width: 230px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #2f2225;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(138, 72, 84, 0.14);
+      transition:
+        background-color 0.25s ease,
+        transform 0.28s var(--ease-spring),
+        box-shadow 0.25s ease;
+    }
+
+    .pink-rect-btn:hover {
+      background-color: var(--btn-pink-hover);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 7px 16px rgba(138, 72, 84, 0.22);
+    }
+
+    .pink-rect-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 5px rgba(138, 72, 84, 0.16);
+    }
+
+    .sub-caption {
+      font-size: 19px;
+      color: #4a3b3e;
+      margin-top: -6px;
+    }
+
+    /* =========================================
+       SCREEN 7: FINAL LINED NOTEPAD PAGE
+       ========================================= */
+    .final-stage {
+      width: 100%;
+      max-width: 860px;
+      padding: 36px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notepad-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      background-color: #fffdf9;
+      border-radius: 4px;
+      padding: 44px 48px 54px;
+      box-shadow: 0 14px 34px rgba(72, 46, 51, 0.12);
+      border: 1px solid #ead9dc;
+    }
+
+    #screen-final.active .notepad-wrapper {
+      animation: staggerReveal 0.75s var(--ease-smooth) forwards;
+    }
+
+    /* Blue metal paperclip top-left */
+    .paperclip {
+      position: absolute;
+      top: -22px;
+      left: 72px;
+      width: 28px;
+      height: 68px;
+      border: 4px solid #6b9ec9;
+      border-radius: 16px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .paperclip::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 4px;
+      width: 12px;
+      height: 44px;
+      border: 3.5px solid #6b9ec9;
+      border-radius: 10px;
+    }
+
+    .lined-paper-content {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 37px,
+        #dfb8be 37px,
+        #dfb8be 38.5px
+      );
+      min-height: 360px;
+      padding-top: 4px;
+      padding-right: 110px;
+    }
+
+    .editable-final-body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      line-height: 38.5px;
+      color: #3d2e31;
+      min-height: 340px;
+      outline: none;
+    }
+
+    .editable-final-body:empty::before {
+      content: "[Click here to type your final note]";
+      color: #b49a9f;
+      font-style: italic;
+    }
+
+    .favorite-stamp {
+      position: absolute;
+      bottom: 24px;
+      right: 125px;
+      font-family: 'Patrick Hand', cursive;
+      color: #d1384a;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1.05;
+      transform: rotate(-8deg);
+      text-align: center;
+      user-select: none;
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .favorite-stamp:hover {
+      transform: rotate(-2deg) scale(1.08);
+    }
+
+    /* Two tilted Polaroid photo frames on right edge */
+    .polaroids-stack {
+      position: absolute;
+      right: -54px;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .polaroid-card {
+      width: 138px;
+      background: #ffffff;
+      padding: 8px 8px 24px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+      border: 1px solid #ece3e5;
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease;
+    }
+
+    .polaroid-card.top {
+      transform: rotate(7deg);
+    }
+
+    .polaroid-card.top:hover {
+      transform: rotate(2deg) scale(1.06);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .polaroid-card.bottom {
+      transform: rotate(-6deg);
+    }
+
+    .polaroid-card.bottom:hover {
+      transform: rotate(-1deg) scale(1.06);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .polaroid-photo {
+      width: 100%;
+      height: 112px;
+      background: #f5ebed;
+      border: 1px dashed #d8b8be;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #8f6d73;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .polaroid-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 780px) {
+      .scrap-top-row {
+        grid-template-columns: 1fr;
+      }
+      .tree-art-slot {
+        width: 100%;
+        height: 180px;
+      }
+      .prompt-buttons {
+        gap: 24px;
+      }
+      .lined-paper-content {
+        padding-right: 0;
+      }
+      .polaroids-stack {
+        position: static;
+        flex-direction: row;
+        justify-content: center;
+        margin-top: 24px;
+      }
+      .side-prop {
+        display: none !important;
+      }
+    }
+  
+    .editable-letter-body p, .editable-promise-body p { margin: 0 0 0.8em; }
+    .editable-letter-body p:last-child, .editable-promise-body p:last-child { margin-bottom: 0; }
+    .side-prop img { filter: drop-shadow(0 8px 12px rgba(70, 25, 35, .12)); }
+    .tree-art-slot { border-style: solid; background: rgba(255,255,255,.72); }
+    .tree-art-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .camera-slot { border-style: solid; background: transparent; }
+    .camera-slot img { width: 100%; height: 100%; object-fit: contain; }
+    .film-frame img { display: block; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Decorative Hanging Hearts SVG Banner (Visible on Prompt Screens) -->
+  <svg id="hearts-banner" class="hearts-header" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#f4a4b4" opacity="0.7">
+      <path d="M40,25 C40,15 25,15 25,25 C25,35 40,45 40,45 C40,45 55,35 55,25 C55,15 40,15 40,25 Z" />
+      <path d="M95,48 C95,40 83,40 83,48 C83,56 95,64 95,64 C95,64 107,56 107,48 C107,40 95,40 95,48 Z" />
+      <path d="M160,22 C160,12 145,12 145,22 C145,32 160,42 160,42 C160,42 175,32 175,22 C175,12 160,12 160,22 Z" />
+      <path d="M235,55 C235,45 220,45 220,55 C220,65 235,75 235,75 C235,75 250,65 250,55 C250,45 235,45 235,55 Z" />
+      <path d="M320,30 C320,22 308,22 308,30 C308,38 320,46 320,46 C320,46 332,38 332,30 C332,22 320,22 320,30 Z" />
+      <path d="M880,30 C880,22 868,22 868,30 C868,38 880,46 880,46 C880,46 892,38 892,30 C892,22 880,22 880,30 Z" />
+      <path d="M965,55 C965,45 950,45 950,55 C950,65 965,75 965,75 C965,75 980,65 980,55 C980,45 965,45 965,55 Z" />
+      <path d="M1040,22 C1040,12 1025,12 1025,22 C1025,32 1040,42 1040,42 C1040,42 1055,32 1055,22 C1055,12 1040,12 1040,22 Z" />
+      <path d="M1110,48 C1110,40 1098,40 1098,48 C1098,56 1110,64 1110,64 C1110,64 1122,56 1122,48 C1122,40 1110,40 1110,48 Z" />
+      <path d="M1160,25 C1160,15 1145,15 1145,25 C1145,35 1160,45 1160,45 C1160,45 1175,35 1175,25 C1175,15 1160,15 1160,25 Z" />
+    </g>
+    <g fill="#e56b84" opacity="0.65">
+      <path d="M68,78 C68,69 55,69 55,78 C55,87 68,96 68,96 C68,96 81,87 81,78 C81,69 68,69 68,78 Z" />
+      <path d="M195,88 C195,80 183,80 183,88 C183,96 195,104 195,104 C195,104 207,96 207,88 C207,80 195,80 195,88 Z" />
+      <path d="M410,44 C410,36 398,36 398,44 C398,52 410,60 410,60 C410,60 422,52 422,44 C422,36 410,36 410,44 Z" />
+      <path d="M510,24 C510,17 499,17 499,24 C499,31 510,38 510,38 C510,38 521,31 521,24 C521,17 510,17 510,24 Z" />
+      <path d="M690,24 C690,17 679,17 679,24 C679,31 690,38 690,38 C690,38 701,31 701,24 C701,17 690,17 690,24 Z" />
+      <path d="M790,44 C790,36 778,36 778,44 C778,52 790,60 790,60 C790,60 802,52 802,44 C802,36 790,36 790,44 Z" />
+      <path d="M1005,88 C1005,80 993,80 993,88 C993,96 1005,104 1005,104 C1005,104 1017,96 1017,88 C1017,80 1005,80 1005,88 Z" />
+      <path d="M1132,78 C1132,69 1119,69 1119,78 C1119,87 1132,96 1132,96 C1132,96 1145,87 1145,78 C1145,69 1132,69 1132,78 Z" />
+    </g>
+  </svg>
+
+  <!-- =========================================
+       SCREEN 1: ENVELOPE (CLOSED -> OPENED)
+       ========================================= -->
+  <section id="screen-envelope" class="screen active">
+    <div class="envelope-stage">
+      <p class="top-whisper">For my nonsense</p>
+
+      <div id="envelope-scene" class="envelope-scene">
+        <!-- Left Bouquet Image Slot (Slides in smoothly when envelope opens) -->
+        <div class="side-prop left-prop">
+          <img src="26624.jpg" alt="Bouquet" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;border:1px dashed #cfa3ab;padding:12px;border-radius:8px;font-size:13px;color:#8f6d73;&quot;>[Bouquet Image]</span>';" />
+        </div>
+
+        <div class="envelope-wrapper" onclick="handleEnvelopeClick()">
+          <div class="env-back"></div>
+
+          <!-- Inner peeking letter -->
+          <div class="env-card">
+            <h3>From My Heart, To Yours</h3>
+            <div class="mini-lines">Click to read letter</div>
+          </div>
+
+          <div class="env-flap-top"></div>
+          <div class="env-pocket"></div>
+          <div class="wax-seal"></div>
+        </div>
+
+        <!-- Right Teddy Bear Image Slot (Slides in smoothly when envelope opens) -->
+        <div class="side-prop right-prop">
+          <img src="26625.jpg" alt="Teddy bear" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;border:1px dashed #cfa3ab;padding:12px;border-radius:8px;font-size:13px;color:#8f6d73;&quot;>[Teddy Bear Image]</span>';" />
+        </div>
+      </div>
+
+      <p id="envelope-hint" class="bottom-whisper" onclick="handleEnvelopeClick()">Open it, pretty please</p>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SCREEN 2: SCRAPBOOK LETTER PAGE
+       (Blank/editable slots for your text & photos)
+       ========================================= -->
+  <section id="screen-scrapbook" class="screen" onclick="goToPrompt(0)">
+    <div class="scrapbook-container">
+
+      <!-- Top Section: Te amo AMOR + Grid Letter Paper + Right Illustration Slot -->
+      <div class="scrap-top-row">
+        <div class="te-amo-stamp">
+          <span class="small">Te amo</span>
+          <span class="big">AMOR</span>
+        </div>
+
+        <div class="grid-letter-paper" onclick="event.stopPropagation()">
+          <div id="main-letter-slot" class="editable-letter-body" contenteditable="true"><p>Heyy, my nonsenseee. Firstly, I lovee youuu. Idk in what way, but I lovee you soo muchh. 😭❤️</p><p>I want to talk about a few things regarding our friendship. Honestly, I don't even remember how we became friends, but over these past few months, we've become really close. Idk about you, but for me, omg, I'm so attached to you. And I'm sorry for the times I distance myself from you, caz I know this attachment can sometimes make me crazy, so yeah ahahaha. Sorry for that.</p><p>Being honest with you rn, the first day I properly noticed you, I saw the beauty behind your eyes. Haha, I know it sounds so fake, but fr. When I looked at you, I felt like there was something different about you. Even now, I still feel that way. You're genuinely so different from others, and that's something I've always liked about you.</p><p>I still remember that day when we were practising dance, and later, when everyone was taking pictures, I accidentally spilled my drink on the carpet. I just walked away like nothing happened 😭, but you noticed it and brought tissues to clean it. It's such a small memory, but that day I learned something from you: if I make a mess or throw something somewhere, I should clean it up. Haha, thanks for teaching me little things that I never really cared about before.</p><p>One thing about our friendship that will always be my favourite is how comfortable we are with each other. If I have something, I can share it with you without feeling shy or awkward, and you'll listen. I don't have to think twice before telling you things. Thank you for being there for me, especially during the times when I was low. I genuinely appreciate that.</p><p>Andddd, remember the first time we hugged each other? 😭 You felt so soft, and I still remember how you suddenly jumped away when I held you around your hips. Like, jaanuuu, let me hug you properlyyy 😭. And recently, we couldn't even hug properly because someone was there. But next time we meet, we're definitely having a proper, longer hug, okayyy?</p><p>Also, I'm genuinely so proud of you for passing your exams! And now you're coming to Excel with meee. Even though we're not going to be in the same class, it's okayyy. It's not like we're going to be miles apart. Maybe in L8 we'll finally be in the same class, inshallah.</p><p>And you know what? Since next year we're going to be in secondary, hopefully we'll get more opportunities to hang out. I want us to hang out at least once every month. Caz I know we'll probably not have as much time to talk as we do now. We'll have our studies, assignments and everything else to worry about, and we'll both get stressed sometimes. But whenever we get the chance to meet, we'll just yap about everything, share things and study together. Haha, cuteee.</p><p>I don't know what the future holds for our friendship, but I really hope we stay this close. I want us to keep making memories, sharing random things, laughing over nonsense and being there for each other.</p><p>And lastly, thank you for being you. Thank you for making these past few months special in your own little ways. I hope you know how much I appreciate having you in my life.</p><p>Lovee youuu, my nonsenseee. ❤️😭</p></div>
+        </div>
+
+        <div class="tree-art-slot" onclick="event.stopPropagation()">
+          <img src="IMG_20261214_203044.jpg" alt="The two of us" onerror="this.style.display='none'; this.parentElement.textContent='[Right Illustration Slot]';" />
+        </div>
+      </div>
+
+      <!-- Middle Section: Spinning Vinyl + LOVE Banner + Promise Paragraph -->
+      <div class="scrap-mid-row">
+        <div class="vinyl-and-banner">
+          <div class="vinyl-disc" aria-hidden="true"></div>
+          <div class="love-garland" aria-label="LOVE">
+            <div class="love-flag">L</div>
+            <div class="love-flag alt">O</div>
+            <div class="love-flag">V</div>
+            <div class="love-flag alt">E</div>
+          </div>
+        </div>
+
+        <div id="promise-letter-slot" class="editable-promise-body" contenteditable="true" onclick="event.stopPropagation()"><p>Heyy nonsenseee,</p><p>I'm really sorry about yesterday, for making you cry with my unfunny joke. I genuinely didn't mean to hurt you, and even now, I still feel guilty knowing that I made you cry. I'm really, really sorry. ❤️</p><p>Actually, I made this sorry-letter website for you on the day you told me that you love letters. Haha, remember that day when I was asking you questions and you told me that receiving letters would make your whole week? I remembered that. And since I'm a different kind of person, instead of writing you a traditional letter, I decided to make you one online. Plus, we're far away from each other, so I thought this would be a cute way to express myself. Haha.</p><p>I know a sorry letter can't undo what happened yesterday, but I genuinely want you to know that I regret making that joke. I promise I'll never make that kind of stupid joke about our friendship again.</p><p>I lovee youuu, nonsenseee, and I never want my silly jokes to become a reason for you to feel hurt or question our friendship.</p><p>Pinky promise, I'll never do it again. 🤙🏻❤️</p></div>
+      </div>
+
+      <!-- Bottom Section: Vintage Camera + 4-Photo Film Strip -->
+      <div class="scrap-bottom-row" onclick="event.stopPropagation()">
+        <div class="camera-slot">
+          <img src="26626.jpg" alt="Camera" onerror="this.style.display='none'; this.parentElement.textContent='[Camera Image Slot]';" />
+        </div>
+
+        <div class="film-strip">
+          <div class="film-frame">
+            <img src="IMG_20261214_203210.jpg" alt="Photo 1" onerror="this.style.display='none'; this.parentElement.textContent='[Photo 1]';" />
+          </div>
+          <div class="film-frame">
+            <img src="IMG_20261214_203131.jpg" alt="Photo 2" onerror="this.style.display='none'; this.parentElement.textContent='[Photo 2]';" />
+          </div>
+          <div class="film-frame">
+            <img src="IMG_20261214_202817.jpg" alt="Photo 3" onerror="this.style.display='none'; this.parentElement.textContent='[Photo 3]';" />
+          </div>
+          <div class="film-frame">
+            <img src="" alt="Photo 4" onerror="this.style.display='none'; this.parentElement.textContent='[Photo 4]';" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tap-next-hint">tap the screen to go next</div>
+  </section>
+
+  <!-- =========================================
+       SCREENS 3 - 6: INTERACTIVE PROMPTS
+       ========================================= -->
+  <section id="screen-prompt" class="screen">
+    <div id="prompt-stage" class="prompt-stage">
+      <h1 id="prompt-question" class="prompt-heading">So... did you forgive me?</h1>
+
+      <div id="prompt-img-container" class="prompt-image-slot">
+        [Reaction Image Slot]
+      </div>
+
+      <div class="prompt-buttons">
+        <button type="button" id="btn-yes" class="pink-rect-btn" onclick="handlePromptAnswer('yes')">YESS!!</button>
+        <button type="button" id="btn-no" class="pink-rect-btn" onclick="handlePromptAnswer('no')">Nah, not that easy!</button>
+      </div>
+
+      <p id="prompt-subcaption" class="sub-caption" style="display: none;"></p>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SCREEN 7: FINAL LINED NOTEPAD PAGE
+       ========================================= -->
+  <section id="screen-final" class="screen">
+    <div class="final-stage">
+      <div class="notepad-wrapper">
+        <div class="paperclip" aria-hidden="true"></div>
+
+        <div class="lined-paper-content">
+          <div id="final-note-slot" class="editable-final-body" contenteditable="true"></div>
+        </div>
+
+        <div class="favorite-stamp">
+          YOU'RE MY<br>FAVORITE
+        </div>
+
+        <div class="polaroids-stack">
+          <div class="polaroid-card top">
+            <div class="polaroid-photo">
+              <img src="" alt="Polaroid 1" onerror="this.style.display='none'; this.parentElement.textContent='[Polaroid 1]';" />
+            </div>
+          </div>
+          <div class="polaroid-card bottom">
+            <div class="polaroid-photo">
+              <img src="" alt="Polaroid 2" onerror="this.style.display='none'; this.parentElement.textContent='[Polaroid 2]';" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let envelopeOpened = false;
+    let promptIndex = 0;
+
+    // Exact sequence of interactive prompts
+    const prompts = [
+      {
+        question: "So... did you forgive me?",
+        imageSrc: "",
+        imageLabel: "[Reaction Image 1]",
+        yesText: "YESS!!",
+        noText: "Nah, not that easy!",
+        showNoButton: true,
+        subCaption: ""
+      },
+      {
+        question: "Are you sure, pretty please?",
+        imageSrc: "",
+        imageLabel: "[Reaction Image 2]",
+        yesText: "Okay, come here!",
+        noText: "Nope, try harder!",
+        showNoButton: true,
+        subCaption: ""
+      },
+      {
+        question: "I'm this close to crying. PLEASE GIVE YOUR FAVORITE HUMAN ONE MORE CHANCE!",
+        imageSrc: "",
+        imageLabel: "[Reaction Image 3]",
+        yesText: "Fineee, you win!",
+        noText: "Not buying it!",
+        showNoButton: true,
+        subCaption: ""
+      },
+      {
+        question: "I miss my favourite person...\nCAN I MAKE IT UP TO YOU WITH UNLIMITED HUGS?",
+        imageSrc: "",
+        imageLabel: "[Reaction Image 4]",
+        yesText: "Okay, you WIN (and hugs!)",
+        noText: "",
+        showNoButton: false,
+        subCaption: "Now you can't say no, because there's no option other than being mine!!!"
+      }
+    ];
+
+    const screenEnvelope = document.getElementById("screen-envelope");
+    const screenScrapbook = document.getElementById("screen-scrapbook");
+    const screenPrompt = document.getElementById("screen-prompt");
+    const screenFinal = document.getElementById("screen-final");
+    const heartsBanner = document.getElementById("hearts-banner");
+
+    const envelopeScene = document.getElementById("envelope-scene");
+    const envelopeHint = document.getElementById("envelope-hint");
+
+    const promptStage = document.getElementById("prompt-stage");
+    const promptQuestion = document.getElementById("prompt-question");
+    const promptImgContainer = document.getElementById("prompt-img-container");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+    const promptSubcaption = document.getElementById("prompt-subcaption");
+
+    function showOnlyScreen(target, showHearts = false) {
+      [screenEnvelope, screenScrapbook, screenPrompt, screenFinal].forEach(s => s.classList.remove("active"));
+      // Force reflow so entry animations replay cleanly
+      void target.offsetWidth;
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (showHearts) {
+        heartsBanner.classList.add("visible");
+      } else {
+        heartsBanner.classList.remove("visible");
+      }
+    }
+
+    function handleEnvelopeClick() {
+      if (!envelopeOpened) {
+        envelopeOpened = true;
+        envelopeScene.classList.add("opened");
+        envelopeHint.style.opacity = "0";
+        setTimeout(() => {
+          envelopeHint.textContent = "click the letter to read";
+          envelopeHint.style.opacity = "1";
+        }, 260);
+      } else {
+        showOnlyScreen(screenScrapbook, false);
+      }
+    }
+
+    function goToPrompt(index) {
+      promptIndex = index;
+      const item = prompts[promptIndex];
+
+      // Trigger smooth swap animation on prompt stage
+      promptStage.classList.remove("swap-anim");
+      void promptStage.offsetWidth;
+      promptStage.classList.add("swap-anim");
+
+      promptQuestion.innerText = item.question;
+      btnYes.textContent = item.yesText;
+
+      if (item.imageSrc) {
+        promptImgContainer.innerHTML = `<img src="${item.imageSrc}" alt="Reaction" />`;
+      } else {
+        promptImgContainer.textContent = item.imageLabel;
+      }
+
+      if (item.showNoButton) {
+        btnNo.style.display = "inline-block";
+        btnNo.textContent = item.noText;
+      } else {
+        btnNo.style.display = "none";
+      }
+
+      if (item.subCaption) {
+        promptSubcaption.style.display = "block";
+        promptSubcaption.textContent = item.subCaption;
+      } else {
+        promptSubcaption.style.display = "none";
+      }
+
+      showOnlyScreen(screenPrompt, true);
+    }
+
+    function handlePromptAnswer(choice) {
+      if (choice === "yes") {
+        showOnlyScreen(screenFinal, false);
+      } else if (promptIndex + 1 < prompts.length) {
+        goToPrompt(promptIndex + 1);
+      }
+    }
+  </script>
+</body>
+</html>
